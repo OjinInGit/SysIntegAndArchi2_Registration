@@ -6,6 +6,7 @@ import {
   formatInternationalPhone,
   getPasswordStrength,
   sanitizePhoneInput,
+  sanitizeSchoolIdInput,
   validateField,
   validateRegistrationForm,
   type RegistrationFormData,
@@ -14,6 +15,7 @@ import {
 function makeValidForm(overrides: Partial<RegistrationFormData> = {}): RegistrationFormData {
   return {
     ...INITIAL_FORM_DATA,
+    schoolId: '240123',
     surname: 'Dela Cruz',
     givenName: 'Juan',
     middleInitial: 'M',
@@ -31,6 +33,7 @@ function makeValidForm(overrides: Partial<RegistrationFormData> = {}): Registrat
 test('default form uses +63 (Philippines) and fails validation when empty', () => {
   assert.equal(INITIAL_FORM_DATA.countryCode, '+63');
   const errors = validateRegistrationForm(INITIAL_FORM_DATA);
+  assert.ok(errors.schoolId);
   assert.ok(errors.surname);
   assert.ok(errors.givenName);
   assert.ok(errors.email);
@@ -107,4 +110,13 @@ test('formats full name and international phone cleanly', () => {
   assert.equal(formatFullName(data), 'Maria L. Santos, III');
   assert.equal(formatInternationalPhone('+63', '09171234567'), '+63 917 123 4567');
   assert.equal(sanitizePhoneInput('917-123 abc'), '917-123 ');
+});
+
+test('validates 6-digit School ID and sanitizes non-numeric input', () => {
+  assert.ok(validateField('schoolId', makeValidForm({ schoolId: '' })));
+  assert.ok(validateField('schoolId', makeValidForm({ schoolId: '12345' })));
+  assert.ok(validateField('schoolId', makeValidForm({ schoolId: '1234567' })));
+  assert.ok(validateField('schoolId', makeValidForm({ schoolId: '24A123' })));
+  assert.equal(validateField('schoolId', makeValidForm({ schoolId: '240123' })), undefined);
+  assert.equal(sanitizeSchoolIdInput('24-01a2399'), '240123');
 });

@@ -1,4 +1,5 @@
 export interface RegistrationFormData {
+  schoolId: string;
   surname: string;
   givenName: string;
   middleInitial: string;
@@ -27,6 +28,7 @@ export interface PasswordStrengthResult {
 }
 
 export const INITIAL_FORM_DATA: RegistrationFormData = {
+  schoolId: '',
   surname: '',
   givenName: '',
   middleInitial: '',
@@ -41,6 +43,11 @@ export const INITIAL_FORM_DATA: RegistrationFormData = {
 
 const NAME_PATTERN = /^[\p{L}\s.'-]+$/u;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const SCHOOL_ID_PATTERN = /^\d{6}$/;
+
+export function sanitizeSchoolIdInput(raw: string): string {
+  return raw.replace(/\D/g, '').slice(0, 6);
+}
 
 export function sanitizePhoneInput(raw: string): string {
   return raw.replace(/[^\d\s-]/g, '');
@@ -88,6 +95,15 @@ export function validateField(
   data: RegistrationFormData
 ): string | undefined {
   switch (field) {
+    case 'schoolId': {
+      const value = data.schoolId.trim();
+      if (!value) return 'School ID is required.';
+      if (!SCHOOL_ID_PATTERN.test(value)) {
+        return 'School ID must be exactly 6 numbers (e.g. 240123).';
+      }
+      return undefined;
+    }
+
     case 'surname': {
       const value = data.surname.trim();
       if (!value) return 'Surname is required.';
@@ -179,6 +195,7 @@ export function validateField(
 
 export function validateRegistrationForm(data: RegistrationFormData): FormErrors {
   const fields: FormFieldName[] = [
+    'schoolId',
     'surname',
     'givenName',
     'middleInitial',

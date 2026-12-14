@@ -51,6 +51,15 @@ export function RegistrationSummary({
 
         <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
           <dt className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
+            School ID
+          </dt>
+          <dd className="sm:col-span-2 text-sm font-mono font-semibold text-[#0B2559] tabular-nums">
+            {data.schoolId.trim()}
+          </dd>
+        </div>
+
+        <div className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+          <dt className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
             Full Name
           </dt>
           <dd className="sm:col-span-2 text-sm font-semibold text-[#0B1F44]">

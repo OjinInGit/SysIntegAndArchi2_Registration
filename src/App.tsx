@@ -11,6 +11,7 @@ import {
   INITIAL_FORM_DATA,
   getPasswordStrength,
   sanitizePhoneInput,
+  sanitizeSchoolIdInput,
   validateField,
   validateRegistrationForm,
   type FormErrors,
@@ -38,7 +39,11 @@ export default function App() {
 
   const updateField = (field: FormFieldName, rawValue: string) => {
     const value =
-      field === 'contactNumber' ? sanitizePhoneInput(rawValue) : rawValue;
+      field === 'contactNumber'
+        ? sanitizePhoneInput(rawValue)
+        : field === 'schoolId'
+          ? sanitizeSchoolIdInput(rawValue)
+          : rawValue;
 
     setFormData((prev) => {
       const next = { ...prev, [field]: value };
@@ -107,6 +112,7 @@ export default function App() {
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setTouched({
+        schoolId: true,
         surname: true,
         givenName: true,
         middleInitial: true,
@@ -218,14 +224,64 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* 1. Name Fields (Separate Inputs) */}
+                {/* 1. Student Identification & Name Fields (Separate Inputs) */}
                 <fieldset className="space-y-3">
                   <legend className="text-sm font-bold uppercase tracking-wider text-[#0B2559] flex items-center gap-2">
                     <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[#FACC15] text-[#0B1F44] text-xs font-bold tabular-nums">
                       1
                     </span>
-                    <span>Full Name</span>
+                    <span>Student Identification &amp; Full Name</span>
                   </legend>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div className="sm:col-span-4 flex flex-col gap-1.5">
+                      <label
+                        htmlFor="schoolId"
+                        className="text-sm font-semibold text-[#0B2559] flex items-center gap-1"
+                      >
+                        <span>School ID</span>
+                        <span className="text-[#1D4ED8]" aria-hidden="true">
+                          *
+                        </span>
+                      </label>
+                      <input
+                        id="schoolId"
+                        name="schoolId"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        pattern="[0-9]{6}"
+                        value={formData.schoolId}
+                        onChange={(e) => updateField('schoolId', e.target.value)}
+                        onBlur={() => handleBlur('schoolId')}
+                        placeholder="e.g. 240123"
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.schoolId)}
+                        aria-describedby={
+                          errors.schoolId ? 'schoolId-error' : 'schoolId-hint'
+                        }
+                        className={`w-full h-11 rounded-lg border bg-white px-3.5 text-sm font-mono tracking-wider text-[#0B1F44] placeholder:font-sans placeholder:tracking-normal placeholder:text-[#64748B] tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
+                          errors.schoolId
+                            ? 'border-[#DC2626] focus-visible:border-[#DC2626] focus-visible:ring-[#DC2626]/30'
+                            : 'border-[#CBD5E1] hover:border-[#60A5FA] focus-visible:border-[#1D4ED8]'
+                        }`}
+                      />
+                      {errors.schoolId ? (
+                        <p
+                          id="schoolId-error"
+                          role="alert"
+                          className="text-xs font-medium text-[#B91C1C] flex items-start gap-1.5"
+                        >
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                          <span>{errors.schoolId}</span>
+                        </p>
+                      ) : (
+                        <p id="schoolId-hint" className="text-xs text-[#475569]">
+                          Enter your 6-digit School ID number.
+                        </p>
+                      )}
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                     {/* Surname */}
