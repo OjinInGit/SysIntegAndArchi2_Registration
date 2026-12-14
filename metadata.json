@@ -1,0 +1,6 @@
+{
+  "name": "LNU College of Education Registration",
+  "description": "Student registration form demonstration for Leyte Normal University, College of Education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
